@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spartan Sports Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, campus game-day
+   IDEA the stadium scoreboard + printed game program
+   PICTURE a big scoreboard showing the latest final, with a ticker of other results
+   COLOUR SJSU blue ground band, gold accent, white/ink body
+   TYPE Oswald (scoreboard lettering) + Inter
+   LAYOUT scoreboard band on top full width; sport chips; results/schedule/roster tabs; review queue below */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1622);--ink:light-dark(#0c1a2b,#e9eef5);--mute:light-dark(#5a6878,#9aa8b8);--line:light-dark(#dde3ea,#22324a);--blue:#0055a2;--deep:#06305c;--gold:#e5a823;--panel:light-dark(#f4f7fb,#12213a);--win:light-dark(#0a7a3e,#4fd08a);--loss:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:linear-gradient(160deg,var(--blue),var(--deep));color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px;margin-bottom:20px}
+h1{font:700 clamp(32px,5vw,48px)/1.05 Oswald,Impact,sans-serif;letter-spacing:-.01em;margin:0}
+h1 span{color:var(--gold)}
+.sub{opacity:.85;margin:4px 0 0;font-size:15px}
+.note{font-size:13px;background:rgba(229,168,35,.18);border:1px solid var(--gold);color:#fff;padding:6px 10px;border-radius:6px}
+.board{background:#0a0f16;border:6px solid #1c2633;border-radius:14px;padding:18px clamp(12px,3vw,28px);box-shadow:inset 0 0 0 2px #000;color:#fff}
+.bhead{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font:500 15px Oswald,sans-serif;color:var(--gold);letter-spacing:.04em}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(8px,3vw,32px);margin:14px 0 6px}
+.tm{text-align:center}
+.tm b{display:block;font:700 clamp(18px,3vw,28px)/1.1 Oswald,sans-serif}
+.tm small{color:#9fb0c4;font-size:13px}
+.score{font:700 clamp(56px,11vw,120px)/1 Oswald,monospace;color:#ffcf4d;text-shadow:0 0 18px rgba(255,190,40,.45);font-variant-numeric:tabular-nums;white-space:nowrap}
+.dash{color:#555;font:700 clamp(32px,6vw,60px) Oswald}
+.final{text-align:center;font:500 14px Oswald,sans-serif;color:#9fb0c4;letter-spacing:.08em}
+.ticker{display:flex;gap:10px;overflow-x:auto;margin-top:16px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.tk{flex:0 0 auto;scroll-snap-align:start;background:#141c27;border:1px solid #243246;border-radius:8px;padding:8px 12px;font-size:13px;cursor:pointer;color:#dfe7f1;font-family:inherit;text-align:left}
+.tk:hover,.tk:focus-visible{border-color:var(--gold);outline:none}
+.tk b{font-family:Oswald,sans-serif;font-size:16px;color:#ffcf4d}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:9px 14px;border-radius:999px;font:600 14px Inter,sans-serif;cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:16px}
+.tab{background:none;border:0;padding:10px 14px;font:700 16px Oswald,sans-serif;letter-spacing:.02em;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tab[aria-selected=true]{color:var(--ink);border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+h2{font:700 26px/1.1 Oswald,sans-serif;margin:0 0 12px}
+h3{font:700 18px Oswald,sans-serif;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:8px 6px}
+td{padding:10px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.W{color:var(--win);font-weight:700}.L{color:var(--loss);font-weight:700}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px}
+.rec{font:700 44px/1 Oswald,sans-serif}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(7em,1fr));gap:12px;margin-top:12px}
+.kv div{font-size:13px;color:var(--mute)}.kv b{display:block;font:700 22px Oswald,sans-serif;color:var(--ink)}
+.empty{color:var(--mute);padding:20px 0}
+.queue{border-top:6px solid var(--gold)}
+.qitem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px;background:var(--panel)}
+@media(max-width:700px){.qitem{grid-template-columns:minmax(0,1fr)}}
+.raw{font-size:14px;white-space:pre-wrap;background:var(--bg);border:1px dashed var(--line);border-radius:8px;padding:10px;margin:6px 0 0}
+.lbl{font-size:13px;color:var(--mute);font-weight:600}
+.fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:14px;margin:6px 0 10px}
+.fields dt{color:var(--mute)}.fields dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.flag{font-size:13px;padding:6px 10px;border-radius:6px;margin-bottom:8px}
+.ok{background:color-mix(in srgb,var(--win) 14%,transparent);color:var(--win)}
+.bad{background:color-mix(in srgb,var(--loss) 14%,transparent);color:var(--loss)}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:0;border-radius:8px;padding:10px 16px;font:600 15px Inter,sans-serif;cursor:pointer;min-height:44px}
+.btn.go{background:var(--blue);color:#fff}.btn.no{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.done{font-size:14px;font-weight:600}
+footer{font-size:13px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div><h1>Spartan <span>Sports</span> Hub</h1><p class="sub">Every SJSU result, schedule and roster in one place.</p></div>
+      <div class="note">Prototype: all scores, dates and player names are sample data</div>
+    </div>
+    <div class="board" aria-live="polite">
+      <div class="bhead"><span id="bSport"></span><span id="bWhere"></span></div>
+      <div class="teams">
+        <div class="tm"><b>SAN JOSÉ ST.</b><small>Spartans</small></div>
+        <div class="score" id="bScore"></div>
+        <div class="tm"><b id="bOpp"></b><small id="bOppSub"></small></div>
+      </div>
+      <div class="final" id="bFinal"></div>
+      <div class="ticker" id="ticker" aria-label="Recent results"></div>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <div class="chips" id="chips" role="group" aria-label="Choose a sport"></div>
+    <div class="grid2">
+      <section>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" id="t-results" aria-selected="true">Results</button>
+          <button class="tab" role="tab" id="t-schedule" aria-selected="false">Schedule</button>
+          <button class="tab" role="tab" id="t-roster" aria-selected="false">Roster</button>
+        </div>
+        <div id="view"></div>
+      </section>
+      <aside class="panel" id="summary"></aside>
+    </div>
+  </div>
+</main>
+
+<section class="band" style="background:var(--panel)">
+  <div class="wrap">
+    <div class="queue panel" style="background:var(--bg)">
+      <h2>Editor review queue</h2>
+      <p style="margin:0 0 14px;color:var(--mute);font-size:15px">Gemini reads messy game posts and fills in a result record. The notebook checks each record, and a student editor approves it before it goes live above. These are sample outputs from the Colab notebook.</p>
+      <div id="queue"></div>
+    </div>
+  </div>
+</section>
+
+<footer class="band"><div class="wrap">Class prototype for Fundamentals of MIS (AI for Social Good). Not affiliated with SJSU Athletics. Official info: sjsuspartans.com.</div></footer>
+
+<script>
+{
+const SPORTS=["Football","Men's Basketball","Women's Basketball","Women's Volleyball","Women's Water Polo","Men's Soccer"];
+const G=[
+ ["Football","2026-11-28","Fresno State","H",31,24],["Football","2026-11-21","San Diego State","A",17,20],["Football","2026-11-14","Nevada","H",38,14],["Football","2026-11-07","Utah State","A",27,30],["Football","2026-10-31","Wyoming","H",24,10],
+ ["Men's Basketball","2026-11-29","UC Davis","H",78,71],["Men's Basketball","2026-11-25","Santa Clara","A",64,70],["Men's Basketball","2026-11-19","Cal Poly","H",81,66],
+ ["Women's Basketball","2026-11-30","Pacific","H",69,58],["Women's Basketball","2026-11-23","Sacramento State","A",72,75],
+ ["Women's Volleyball","2026-11-26","Colorado State","A",3,1],["Women's Volleyball","2026-11-22","Boise State","H",2,3],["Women's Volleyball","2026-11-19","New Mexico","H",3,0],
+ ["Men's Soccer","2026-11-08","Seattle U","A",1,2],["Men's Soccer","2026-11-01","Cal State Fullerton","H",2,0]
+].map(([s,d,o,h,us,them])=>({s,d,o,h,us,them}));
+const UP=[
+ ["Men's Basketball","2026-12-05","7:00 PM","Saint Mary's","H","Provident Credit Union Event Center"],["Men's Basketball","2026-12-12","6:00 PM","UC Santa Barbara","A","Thunderdome"],
+ ["Women's Basketball","2026-12-04","6:30 PM","Long Beach State","H","Provident Credit Union Event Center"],["Women's Basketball","2026-12-11","2:00 PM","Stanford","A","Maples Pavilion"],
+ ["Football","2026-12-19","4:30 PM","Bowl game (TBD)","N","Neutral site"],
+ ["Women's Water Polo","2027-01-23","11:00 AM","UC Davis","H","Spartan Aquatic Center"],["Women's Water Polo","2027-01-30","1:00 PM","Cal","A","Spieker Aquatics"],
+ ["Women's Volleyball","2026-12-04","TBA","NCAA first round (if selected)","N","TBA"]
+].map(([s,d,t,o,h,v])=>({s,d,t,o,h,v}));
+const R={
+ "Football":[[1,"Marcus Delgado","QB","Jr."],[4,"Tavi Leota","RB","So."],[9,"Jalen Price","WR","Sr."],[52,"Owen Kraus","OL","Jr."],[33,"Ruben Ochoa","LB","Sr."],[21,"Devin Yates","CB","Fr."]],
+ "Men's Basketball":[[0,"Isaiah Moore","G","Jr."],[3,"Leo Tran","G","So."],[11,"Kofi Mensah","F","Sr."],[23,"Ethan Pak","F","Fr."],[34,"Diego Ramos","C","Jr."]],
+ "Women's Basketball":[[2,"Aaliyah Brooks","G","Sr."],[5,"Mei Nakamura","G","So."],[14,"Sofia Herrera","F","Jr."],[30,"Grace Okafor","C","Fr."]],
+ "Women's Volleyball":[[1,"Kalea Kahale","S","Jr."],[7,"Emma Larsen","OH","Sr."],[12,"Priya Shah","MB","So."],[18,"Lucia Vega","L","Fr."]],
+ "Women's Water Polo":[[1,"Hannah Weiss","GK","Sr."],[4,"Ana Petrović","Attacker","Jr."],[6,"Chloe Martin","Center","So."],[9,"Isabel Cruz","Defender","Fr."]],
+ "Men's Soccer":[[1,"Mateo Silva","GK","Jr."],[8,"Noah Fischer","MF","Sr."],[10,"Samuel Osei","FW","So."],[15,"Andrés Ibarra","DF","Fr."]]
+};
+const Q=[
+ {raw:"FINAL!! 🏐 Spartans take down the Aggies 12-9 at home tonight, Petrović with 4 goals 💪 #SJSUWaterPolo",
+  rec:{sport:"Women's Water Polo",date:"2026-12-01",opponent:"UC Davis",home_away:"H",sjsu_score:12,opp_score:9,source:"Instagram post"},flags:[]},
+ {raw:"Tough one on the road. We fell to the Broncos last night, 2 sets to 3.",
+  rec:{sport:"Women's Volleyball",date:null,opponent:"Santa Clara",home_away:"A",sjsu_score:2,opp_score:3,source:"Team X post"},
+  flags:["Date is missing, so 'last night' can't be pinned to a day","Opponent was inferred: 'Broncos' could be Santa Clara or Boise State"]},
+ {raw:"Spartans 77, Gauchos 7 — what a night at the Event Center!",
+  rec:{sport:"Men's Basketball",date:"2026-11-30",opponent:"UC Santa Barbara",home_away:"H",sjsu_score:77,opp_score:7,source:"Fan forum"},
+  flags:["Opponent score of 7 is outside the normal basketball range (40 to 120). Possible typo."]}
+];
+let sport="Football",tab="results",bIdx=0;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fd=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"});
+const sorted=()=>G.slice().sort((a,b)=>b.d.localeCompare(a.d));
+const ha=h=>h==="H"?"vs":h==="A"?"at":"vs";
+function board(){
+  const all=sorted(),g=all[bIdx]||all[0];
+  $("bSport").textContent=g.s.toUpperCase();
+  $("bWhere").textContent=(g.h==="H"?"HOME · ":"AWAY · ")+fd(g.d).toUpperCase();
+  $("bScore").innerHTML=`${g.us}<span class="dash"> – </span>${g.them}`;
+  $("bOpp").textContent=g.o.toUpperCase();
+  $("bOppSub").textContent="Opponent";
+  $("bFinal").textContent="FINAL · "+(g.us>g.them?"SPARTANS WIN":"SPARTANS FALL");
+  $("ticker").innerHTML=all.slice(0,10).map((x,i)=>`<button class="tk" data-i="${i}">${esc(x.s)}<br><b>${x.us}-${x.them}</b> ${ha(x.h)} ${esc(x.o)}</button>`).join("");
+}
+function chips(){
+  $("chips").innerHTML=SPORTS.map(s=>`<button class="chip" aria-pressed="${s===sport}" data-s="${esc(s)}">${esc(s)}</button>`).join("");
+}
+function view(){
+  ["results","schedule","roster"].forEach(t=>$("t-"+t).setAttribute("aria-selected",t===tab));
+  let h="";
+  if(tab==="results"){
+    const rows=sorted().filter(g=>g.s===sport);
+    h=rows.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Opponent</th><th>Result</th></tr></thead><tbody>${rows.map(g=>`<tr><td class="n">${fd(g.d)}</td><td>${ha(g.h)} ${esc(g.o)}</td><td class="n"><span class="${g.us>g.them?"W":"L"}">${g.us>g.them?"W":"L"}</span> ${g.us}-${g.them}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">No results yet this season. Check the schedule tab.</p>`;
+  }else if(tab==="schedule"){
+    const rows=UP.filter(g=>g.s===sport).sort((a,b)=>a.d.localeCompare(b.d));
+    h=rows.length?`<div class="scroll"><table><thead><tr><th>Date</th><th>Time</th><th>Opponent</th><th>Venue</th></tr></thead><tbody>${rows.map(g=>`<tr><td class="n">${fd(g.d)}</td><td class="n">${esc(g.t)}</td><td>${ha(g.h)} ${esc(g.o)}</td><td>${esc(g.v)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">No upcoming games listed. The season may be over.</p>`;
+  }else{
+    const rows=R[sport]||[];
+    h=`<div class="scroll"><table><thead><tr><th>#</th><th>Name</th><th>Pos.</th><th>Year</th></tr></thead><tbody>${rows.map(p=>`<tr><td class="n">${p[0]}</td><td>${esc(p[1])}</td><td>${esc(p[2])}</td><td>${esc(p[3])}</td></tr>`).join("")}</tbody></table></div><p style="font-size:13px;color:var(--mute)">Sample roster with made-up names.</p>`;
+  }
+  $("view").innerHTML=h;
+  const res=G.filter(g=>g.s===sport),w=res.filter(g=>g.us>g.them).length,home=res.filter(g=>g.h==="H"),hw=home.filter(g=>g.us>g.them).length;
+  const next=UP.filter(g=>g.s===sport).sort((a,b)=>a.d.localeCompare(b.d))[0];
+  $("summary").innerHTML=`<h3>${esc(sport)}</h3><div class="rec">${w}-${res.length-w}</div><div style="color:var(--mute);font-size:14px">Season record (sample)</div>
+   <div class="kv"><div><b>${hw}-${home.length-hw}</b>Home</div><div><b>${res.length?Math.round(res.reduce((a,g)=>a+g.us,0)/res.length):"–"}</b>Avg. scored</div><div><b>${res.length?Math.round(res.reduce((a,g)=>a+g.them,0)/res.length):"–"}</b>Avg. allowed</div></div>
+   <h3 style="margin-top:18px">Next game</h3>${next?`<p style="margin:0">${fd(next.d)}, ${esc(next.t)}<br>${ha(next.h)} ${esc(next.o)}<br><span style="color:var(--mute);font-size:14px">${esc(next.v)}</span></p>`:`<p class="empty" style="padding:0">Nothing scheduled.</p>`}`;
+}
+function queue(){
+  $("queue").innerHTML=Q.map((q,i)=>{
+    const r=q.rec,status=q.status;
+    const dl=Object.entries(r).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v===null?'<span class="L">missing</span>':esc(v)}</dd>`).join("");
+    const fl=q.flags.length?q.flags.map(f=>`<div class="flag bad">Check: ${esc(f)}</div>`).join(""):`<div class="flag ok">Passed all validation checks</div>`;
+    const act=status?`<div class="done ${status==="approved"?"W":"L"}">${status==="approved"?"Approved. Now showing in Results.":"Rejected. Sent back for a person to fix."}</div>`:
+      `<div class="btns"><button class="btn go" data-a="ok" data-i="${i}" ${q.flags.length?"disabled title='Fix flagged fields first'":""}>Approve and publish</button><button class="btn no" data-a="no" data-i="${i}">Reject</button></div>${q.flags.length?'<div style="font-size:13px;color:var(--mute);margin-top:6px">Flagged records can\'t be published until a person fixes them.</div>':""}`;
+    return `<div class="qitem"><div><div class="lbl">Input: raw post</div><div class="raw">${esc(q.raw)}</div></div><div><div class="lbl">Gemini output (JSON record)</div><dl class="fields">${dl}</dl>${fl}${act}</div></div>`;
+  }).join("");
+}
+document.addEventListener("click",e=>{
+  const c=e.target.closest(".chip");if(c){sport=c.dataset.s;chips();view();return}
+  const t=e.target.closest(".tab");if(t){tab=t.id.slice(2);view();return}
+  const k=e.target.closest(".tk");if(k){bIdx=+k.dataset.i;board();return}
+  const b=e.target.closest(".btn");if(b&&!b.disabled){const q=Q[+b.dataset.i];
+    if(b.dataset.a==="ok"){q.status="approved";G.push({s:q.rec.sport,d:q.rec.date,o:q.rec.opponent,h:q.rec.home_away,us:q.rec.sjsu_score,them:q.rec.opp_score});bIdx=0;board();view()}else q.status="rejected";
+    queue()}
+});
+board();chips();view();queue();
+}
+</script>
+
+</html>
